@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Muzik Sunucum</string>
+    <string name="title_activity_main">Muzik Sunucum</string>
+    <string name="package_name">com.xserio.muziksunucum</string>
+    <string name="custom_url_scheme">com.xserio.muziksunucum</string>
+</resources>

@@ -1,0 +1,108 @@
+/** @import must precede all other statements */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 0 92% 72%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 20%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 0 0% 22%;
+    --muted-foreground: 0 0% 85%;
+
+    --accent: 0 57% 56%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 0 0% 28%;
+    --input: 0 0% 20%;
+    --ring: 0 92% 72%;
+
+    --radius: 0.75rem;
+
+    /* Music app colors */
+    --music-pink: #FB6E70;
+    --music-red: #D24C4D;
+    --music-dark: #3A3939;
+  }
+
+  * {
+    @apply border-border;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-black text-white;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    overscroll-behavior: none;
+  }
+
+  :where(p, span, li, h1, h2, h3, h4, h5, h6, a, button, label, td, th) {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+@layer utilities {
+  .music-gradient {
+    background: linear-gradient(174deg, #FB6E70 0%, #3A3939 52%, #000000 90%);
+  }
+
+  .search-gradient {
+    background: linear-gradient(176deg, #e57b7c 0%, #8c4747 44%, #3a3939 74%, #000000 100%);
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  @keyframes record-rotate {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .record-spin {
+    animation: record-rotate 7s linear infinite;
+    animation-play-state: paused;
+    will-change: transform;
+  }
+
+  .record-spin-playing {
+    animation-play-state: running;
+  }
+
+  .record-spin-paused {
+    animation-play-state: paused;
+  }
+}
