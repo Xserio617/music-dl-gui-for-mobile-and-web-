@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "crypto";
 import { readFileSync, readdirSync } from "fs";
 import path from "path";
-import { RequestHandler } from "express";
+import { Request, RequestHandler } from "express";
 
 const SUBSONIC_VERSION = "1.16.1";
 const SUBSONIC_CLIENT = "muzik-mobile-ui";
@@ -141,6 +141,22 @@ function coverArtUrl(baseUrl: string, username: string, password: string, coverA
 
 function streamUrl(baseUrl: string, username: string, password: string, songId: string) {
   return withAuthQuery(`${baseUrl}/rest/stream.view`, username, password, { id: songId });
+}
+
+function buildProxyUrl(
+  req: Request,
+  routePath: string,
+  params: Record<string, string | undefined>,
+) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (!value) continue;
+    query.set(key, value);
+  }
+
+  const protocol = req.protocol;
+  const host = req.get("host");
+  return `${protocol}://${host}${routePath}?${query.toString()}`;
 }
 
 function asArray<T>(value: T | T[] | undefined): T[] {
@@ -307,9 +323,12 @@ export const handleNavidromeLibrary: RequestHandler = async (req, res) => {
           title: song.title ?? "Bilinmeyen Parca",
           artist: song.artist ?? album.artist ?? "Bilinmeyen Sanatci",
           album: song.album ?? album.name ?? "Bilinmeyen Album",
-          art: coverArtUrl(config.baseUrl, config.username, config.password, song.coverArt, album.id),
+          art: buildProxyUrl(req, "/api/navidrome/cover", {
+            coverArtId: song.coverArt,
+            fallbackId: album.id,
+          }),
           duration: song.duration ?? 0,
-          streamUrl: streamUrl(config.baseUrl, config.username, config.password, song.id),
+          streamUrl: buildProxyUrl(req, "/api/navidrome/stream", { songId: song.id }),
           lyrics: lyricsCache.get(cacheKey),
         });
       }
@@ -321,7 +340,10 @@ export const handleNavidromeLibrary: RequestHandler = async (req, res) => {
         id: hashToId(album.id),
         title: album.name ?? "Bilinmeyen Album",
         artist: album.artist ?? "Bilinmeyen Sanatci",
-        art: coverArtUrl(config.baseUrl, config.username, config.password, album.coverArt, album.id),
+        art: buildProxyUrl(req, "/api/navidrome/cover", {
+          coverArtId: album.coverArt,
+          fallbackId: album.id,
+        }),
       }));
 
     const playlistsResponse = await fetchSubsonic<{ playlists?: { playlist?: RawPlaylist[] | RawPlaylist } }>(
@@ -335,7 +357,10 @@ export const handleNavidromeLibrary: RequestHandler = async (req, res) => {
     const uiPlaylists = asArray(playlistsResponse.playlists?.playlist).map((playlist) => ({
       id: hashToId(playlist.id),
       title: playlist.name ?? "Calma Listesi",
-      art: coverArtUrl(config.baseUrl, config.username, config.password, playlist.coverArt, playlist.id),
+      art: buildProxyUrl(req, "/api/navidrome/cover", {
+        coverArtId: playlist.coverArt,
+        fallbackId: playlist.id,
+      }),
       songIds: [],
     }));
 
@@ -350,5 +375,97 @@ export const handleNavidromeLibrary: RequestHandler = async (req, res) => {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to load Navidrome data";
     res.status(500).json({ message });
+  }
+};
+
+export const handleNavidromeCover: RequestHandler = async (req, res) => {
+  const config = getNavidromeConfig();
+  if (!config.ok) {
+    res.status(500).json({ message: config.message });
+    return;
+  }
+
+  const coverArtId = (req.query.coverArtId as string | undefined)?.trim();
+  const fallbackId = (req.query.fallbackId as string | undefined)?.trim();
+  const id = coverArtId || fallbackId;
+
+  if (!id) {
+    res.status(400).json({ message: "coverArtId or fallbackId is required" });
+    return;
+  }
+
+  try {
+    const url = buildSubsonicUrl(
+      config.baseUrl,
+      config.username,
+      config.password,
+      "getCoverArt.view",
+      { id, size: "512" },
+    );
+    const upstream = await fetch(url);
+
+    if (!upstream.ok) {
+      res.status(upstream.status).json({ message: "Could not fetch cover image" });
+      return;
+    }
+
+    const contentType = upstream.headers.get("content-type") || "image/jpeg";
+    const contentLength = upstream.headers.get("content-length");
+
+    res.setHeader("Content-Type", contentType);
+    if (contentLength) res.setHeader("Content-Length", contentLength);
+    res.setHeader("Cache-Control", "public, max-age=86400");
+
+    const buffer = Buffer.from(await upstream.arrayBuffer());
+    res.status(200).send(buffer);
+  } catch {
+    res.status(500).json({ message: "Cover proxy failed" });
+  }
+};
+
+export const handleNavidromeStream: RequestHandler = async (req, res) => {
+  const config = getNavidromeConfig();
+  if (!config.ok) {
+    res.status(500).json({ message: config.message });
+    return;
+  }
+
+  const songId = (req.query.songId as string | undefined)?.trim();
+  if (!songId) {
+    res.status(400).json({ message: "songId is required" });
+    return;
+  }
+
+  try {
+    const headers: Record<string, string> = {};
+    const range = req.headers.range;
+    if (typeof range === "string") {
+      headers.Range = range;
+    }
+
+    const url = buildSubsonicUrl(
+      config.baseUrl,
+      config.username,
+      config.password,
+      "stream.view",
+      { id: songId },
+    );
+    const upstream = await fetch(url, { headers });
+
+    if (!upstream.ok || !upstream.body) {
+      res.status(upstream.status || 500).json({ message: "Could not stream audio" });
+      return;
+    }
+
+    const passHeaders = ["content-type", "content-length", "accept-ranges", "content-range"];
+    for (const name of passHeaders) {
+      const value = upstream.headers.get(name);
+      if (value) res.setHeader(name, value);
+    }
+
+    const buffer = Buffer.from(await upstream.arrayBuffer());
+    res.status(upstream.status).send(buffer);
+  } catch {
+    res.status(500).json({ message: "Stream proxy failed" });
   }
 };

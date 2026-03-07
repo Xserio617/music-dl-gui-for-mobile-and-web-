@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
-import { handleNavidromeLibrary } from "./routes/navidrome";
+import { handleNavidromeCover, handleNavidromeLibrary, handleNavidromeStream } from "./routes/navidrome";
 import {
   handleYouTubeAlbumDownload,
   handleYouTubeAlbumInfo,
@@ -27,6 +27,8 @@ export function createServer() {
 
   app.get("/api/demo", handleDemo);
   app.get("/api/navidrome/library", handleNavidromeLibrary);
+  app.get("/api/navidrome/cover", handleNavidromeCover);
+  app.get("/api/navidrome/stream", handleNavidromeStream);
   app.get("/api/youtube/search", handleYouTubeSearch);
   app.get("/api/youtube/album-info", handleYouTubeAlbumInfo);
   app.post("/api/youtube/download", handleYouTubeDownload);

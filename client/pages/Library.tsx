@@ -80,6 +80,9 @@ export default function Library() {
                   </p>
                 </div>
               ))}
+              {albums.length === 0 && (
+                <p className="text-white/55 text-sm">Henüz tam albüm bulunamadı.</p>
+              )}
             </div>
           </div>
 
@@ -98,6 +101,9 @@ export default function Library() {
                   </div>
                 </div>
               ))}
+              {playlists.length === 0 && (
+                <p className="text-white/55 text-sm">Henüz çalma listesi yok.</p>
+              )}
             </div>
           </div>
         </div>

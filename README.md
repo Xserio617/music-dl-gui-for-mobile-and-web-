@@ -15,7 +15,7 @@ A React + Vite + Express app for:
 
 ## Project Root
 Run all commands from:
-`d:\Muzik_Sunucum\Flutter Design`
+`d:\Muzik_Sunucum\Flutter Design`ss
 
 If you run commands from `d:\Muzik_Sunucum`, many npm/cap commands will fail.
 
