@@ -37,3 +37,7 @@ android/.idea/
 *.sw?
 
 .config/
+
+# Local design export scratch files
+deneme.css
+deneme2.css

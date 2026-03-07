@@ -60,8 +60,8 @@ export default function Index() {
         <div className="flex-1 overflow-y-auto scrollbar-hide pb-2">
           {/* Header */}
           <div className="px-5 pt-4 pb-2">
-            <h1 className="text-4xl font-bold text-white">Ana Sayfa</h1>
-            <div className="mt-3 h-px bg-white/20" />
+            <h1 className="penpot-main-title">Ana Sayfa</h1>
+            <div className="mt-3 penpot-section-divider" />
           </div>
 
           {/* Albums Row */}
@@ -70,7 +70,7 @@ export default function Index() {
             <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-1">
               {albums.map((album) => (
                 <div key={album.id} className="flex flex-col items-center flex-shrink-0">
-                  <div className="w-28 h-28 rounded-lg overflow-hidden">
+                  <div className="w-28 h-28 penpot-cover">
                     <img
                       src={album.art}
                       alt={album.title}
@@ -84,6 +84,8 @@ export default function Index() {
               ))}
             </div>
           </div>
+
+          <div className="mx-5 mt-4 penpot-section-divider" />
 
           {/* Recently Played */}
           <div className="px-5 mt-6">
@@ -106,13 +108,15 @@ export default function Index() {
             </div>
           </div>
 
+          <div className="mx-5 mt-4 penpot-section-divider" />
+
           {/* Playlists */}
           <div className="px-5 mt-6 mb-4">
-            <h2 className="text-white text-2xl font-semibold mb-3">Listelerim</h2>
+            <h2 className="penpot-list-title mb-3">Listelerim</h2>
             <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-1">
               {playlists.map((playlist) => (
                 <div key={playlist.id} className="flex-shrink-0">
-                  <div className="w-28 h-28 rounded-lg overflow-hidden">
+                  <div className="w-28 h-28 penpot-cover">
                     <img
                       src={playlist.art}
                       alt={playlist.title}

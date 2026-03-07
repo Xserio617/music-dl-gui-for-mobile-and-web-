@@ -65,6 +65,35 @@
     background: linear-gradient(174deg, #FB6E70 0%, #3A3939 52%, #000000 90%);
   }
 
+  .penpot-main-title {
+    color: #d9d9d9;
+    font-size: 40px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .penpot-list-title {
+    color: #ffffff;
+    font-size: 30px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .penpot-section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(75, 73, 73, 0.95) 0%, rgba(75, 73, 73, 0.55) 100%);
+    transform: translateY(0.5px);
+  }
+
+  .penpot-cover {
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
   .search-gradient {
     background: linear-gradient(176deg, #e57b7c 0%, #8c4747 44%, #3a3939 74%, #000000 100%);
   }
