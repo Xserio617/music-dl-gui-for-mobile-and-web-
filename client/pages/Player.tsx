@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import BackButton from "@/components/BackButton";
+import FavoriteButton from "@/components/FavoriteButton";
+import { useLibrary } from "@/context/LibraryContext";
 import { useMusic } from "@/context/MusicContext";
 import { formatTime } from "@/data/music";
 
@@ -76,70 +78,84 @@ function ProgressBar() {
 }
 
 function Controls() {
-  const { isPlaying, togglePlay, next, prev } = useMusic();
+  const { isPlaying, togglePlay, next, prev, currentSong } = useMusic();
+  const { toggleFavorite, isFavorite } = useLibrary();
 
   return (
-    <div className="flex items-center justify-center gap-10">
-      <button onClick={prev} className="hover:opacity-90 transition-opacity" aria-label="Onceki">
-        <svg width="37" height="26" viewBox="-1569 1464 37 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="left-grad-a" x1="1" y1="0.5" x2="0" y2="0.5">
-              <stop offset="0" stopColor="#d9d9d9" />
-              <stop offset="0.98" stopColor="#5f4242" />
-            </linearGradient>
-            <linearGradient id="left-grad-b" x1="0" y1="0.5" x2="1" y2="0.5">
-              <stop offset="0.2" stopColor="#d9d9d9" />
-              <stop offset="1" stopColor="#8d8585" />
-            </linearGradient>
-          </defs>
-          <path d="M-1567.5101318359375 1474.3946533203125C-1569.4967041015625 1475.5526123046875 -1569.4967041015625 1478.447509765625 -1567.5101318359375 1479.6053466796875L-1550.3758544921875 1489.5924072265625C-1548.3892822265625 1490.7503662109375 -1545.906005859375 1489.3028564453125 -1545.906005859375 1486.9871826171875L-1545.906005859375 1467.012939453125C-1545.906005859375 1464.697021484375 -1548.3892822265625 1463.2496337890625 -1550.3758544921875 1464.407470703125L-1567.5101318359375 1474.3946533203125Z" fill="url(#left-grad-a)"/>
-          <path d="M-1553.60400390625 1474.3946533203125C-1555.590576171875 1475.5526123046875 -1555.590576171875 1478.447509765625 -1553.60400390625 1479.6053466796875L-1536.4698486328125 1489.5924072265625C-1534.4832763671875 1490.7503662109375 -1532 1489.3028564453125 -1532 1486.9871826171875L-1532 1467.012939453125C-1532 1464.697021484375 -1534.4832763671875 1463.2496337890625 -1536.4698486328125 1464.407470703125L-1553.60400390625 1474.3946533203125Z" fill="url(#left-grad-b)"/>
-        </svg>
-      </button>
-
-      <button
-        onClick={togglePlay}
-        className="hover:scale-105 active:scale-95 transition-transform"
-        aria-label={isPlaying ? "Duraklat" : "Oynat"}
-      >
-        {isPlaying ? (
-          <svg width="39" height="44" viewBox="-1507 1455 39 44.114" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <linearGradient id="mid-pause" x1="0.5" y1="0" x2="0.5" y2="1">
-              <stop offset="0" stopColor="#d9d9d9"/>
-              <stop offset="1" stopColor="#c4afaf"/>
-            </linearGradient>
-            <rect x="-1506" y="1456" width="11" height="42" rx="2" fill="url(#mid-pause)"/>
-            <rect x="-1480" y="1456" width="11" height="42" rx="2" fill="url(#mid-pause)"/>
-          </svg>
-        ) : (
-          <svg width="39" height="44" viewBox="-1507 1455 39 44.114" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <div className="relative w-full h-14">
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-10">
+        <button onClick={prev} className="hover:opacity-90 transition-opacity" aria-label="Onceki">
+          <svg width="37" height="26" viewBox="-1569 1464 37 26" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="mid-play" x1="0.5" y1="0" x2="0.5" y2="1">
-                <stop offset="0" stopColor="#baa5a5" />
-                <stop offset="1" stopColor="#d9d9d9" />
+              <linearGradient id="left-grad-a" x1="1" y1="0.5" x2="0" y2="0.5">
+                <stop offset="0" stopColor="#d9d9d9" />
+                <stop offset="0.98" stopColor="#5f4242" />
+              </linearGradient>
+              <linearGradient id="left-grad-b" x1="0" y1="0.5" x2="1" y2="0.5">
+                <stop offset="0.2" stopColor="#d9d9d9" />
+                <stop offset="1" stopColor="#8d8585" />
               </linearGradient>
             </defs>
-            <path d="M-1469.5 1474.4588623046875C-1467.5 1475.6136474609375 -1467.5 1478.5003662109375 -1469.5 1479.6551513671875L-1502.5 1498.7076416015625C-1504.5 1499.8623046875 -1507 1498.4190673828125 -1507 1496.109619140625L-1507 1458.00439453125C-1507 1455.695068359375 -1504.5 1454.251708984375 -1502.5 1455.4063720703125L-1469.5 1474.4588623046875Z" fill="url(#mid-play)"/>
+            <path d="M-1567.5101318359375 1474.3946533203125C-1569.4967041015625 1475.5526123046875 -1569.4967041015625 1478.447509765625 -1567.5101318359375 1479.6053466796875L-1550.3758544921875 1489.5924072265625C-1548.3892822265625 1490.7503662109375 -1545.906005859375 1489.3028564453125 -1545.906005859375 1486.9871826171875L-1545.906005859375 1467.012939453125C-1545.906005859375 1464.697021484375 -1548.3892822265625 1463.2496337890625 -1550.3758544921875 1464.407470703125L-1567.5101318359375 1474.3946533203125Z" fill="url(#left-grad-a)"/>
+            <path d="M-1553.60400390625 1474.3946533203125C-1555.590576171875 1475.5526123046875 -1555.590576171875 1478.447509765625 -1553.60400390625 1479.6053466796875L-1536.4698486328125 1489.5924072265625C-1534.4832763671875 1490.7503662109375 -1532 1489.3028564453125 -1532 1486.9871826171875L-1532 1467.012939453125C-1532 1464.697021484375 -1534.4832763671875 1463.2496337890625 -1536.4698486328125 1464.407470703125L-1553.60400390625 1474.3946533203125Z" fill="url(#left-grad-b)"/>
           </svg>
-        )}
-      </button>
+        </button>
 
-      <button onClick={next} className="hover:opacity-90 transition-opacity" aria-label="Sonraki">
-        <svg width="37.25" height="25.928" viewBox="-1449 1464 37.25 25.928" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="right-grad-a" x1="0" y1="0.5" x2="1" y2="0.5">
-              <stop offset="0" stopColor="#d9d9d9" />
-              <stop offset="0.98" stopColor="#5f4242" />
-            </linearGradient>
-            <linearGradient id="right-grad-b" x1="1" y1="0.5" x2="0" y2="0.5">
-              <stop offset="0.2" stopColor="#d9d9d9" />
-              <stop offset="1" stopColor="#8d8585" />
-            </linearGradient>
-          </defs>
-          <path d="M-1413.25 1474.36572265625C-1411.25 1475.5203857421875 -1411.25 1478.4072265625 -1413.25 1479.5618896484375L-1430.5 1489.5211181640625C-1432.5 1490.6759033203125 -1435 1489.232421875 -1435 1486.923095703125L-1435 1467.0045166015625C-1435 1464.695068359375 -1432.5 1463.251708984375 -1430.5 1464.4063720703125L-1413.25 1474.36572265625Z" fill="url(#right-grad-a)"/>
-          <path d="M-1427.25 1474.36572265625C-1425.25 1475.5203857421875 -1425.25 1478.4072265625 -1427.25 1479.5618896484375L-1444.5 1489.5211181640625C-1446.5 1490.6759033203125 -1449 1489.232421875 -1449 1486.923095703125L-1449 1467.0045166015625C-1449 1464.695068359375 -1446.5 1463.251708984375 -1444.5 1464.4063720703125L-1427.25 1474.36572265625Z" fill="url(#right-grad-b)"/>
-        </svg>
-      </button>
+        <button
+          onClick={togglePlay}
+          className="hover:scale-105 active:scale-95 transition-transform"
+          aria-label={isPlaying ? "Duraklat" : "Oynat"}
+        >
+          {isPlaying ? (
+            <svg width="39" height="44" viewBox="-1507 1455 39 44.114" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <linearGradient id="mid-pause" x1="0.5" y1="0" x2="0.5" y2="1">
+                <stop offset="0" stopColor="#d9d9d9"/>
+                <stop offset="1" stopColor="#c4afaf"/>
+              </linearGradient>
+              <rect x="-1506" y="1456" width="11" height="42" rx="2" fill="url(#mid-pause)"/>
+              <rect x="-1480" y="1456" width="11" height="42" rx="2" fill="url(#mid-pause)"/>
+            </svg>
+          ) : (
+            <svg width="39" height="44" viewBox="-1507 1455 39 44.114" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="mid-play" x1="0.5" y1="0" x2="0.5" y2="1">
+                  <stop offset="0" stopColor="#baa5a5" />
+                  <stop offset="1" stopColor="#d9d9d9" />
+                </linearGradient>
+              </defs>
+              <path d="M-1469.5 1474.4588623046875C-1467.5 1475.6136474609375 -1467.5 1478.5003662109375 -1469.5 1479.6551513671875L-1502.5 1498.7076416015625C-1504.5 1499.8623046875 -1507 1498.4190673828125 -1507 1496.109619140625L-1507 1458.00439453125C-1507 1455.695068359375 -1504.5 1454.251708984375 -1502.5 1455.4063720703125L-1469.5 1474.4588623046875Z" fill="url(#mid-play)"/>
+            </svg>
+          )}
+        </button>
+
+        <button onClick={next} className="hover:opacity-90 transition-opacity" aria-label="Sonraki">
+          <svg width="37.25" height="25.928" viewBox="-1449 1464 37.25 25.928" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="right-grad-a" x1="0" y1="0.5" x2="1" y2="0.5">
+                <stop offset="0" stopColor="#d9d9d9" />
+                <stop offset="0.98" stopColor="#5f4242" />
+              </linearGradient>
+              <linearGradient id="right-grad-b" x1="1" y1="0.5" x2="0" y2="0.5">
+                <stop offset="0.2" stopColor="#d9d9d9" />
+                <stop offset="1" stopColor="#8d8585" />
+              </linearGradient>
+            </defs>
+            <path d="M-1413.25 1474.36572265625C-1411.25 1475.5203857421875 -1411.25 1478.4072265625 -1413.25 1479.5618896484375L-1430.5 1489.5211181640625C-1432.5 1490.6759033203125 -1435 1489.232421875 -1435 1486.923095703125L-1435 1467.0045166015625C-1435 1464.695068359375 -1432.5 1463.251708984375 -1430.5 1464.4063720703125L-1413.25 1474.36572265625Z" fill="url(#right-grad-a)"/>
+            <path d="M-1427.25 1474.36572265625C-1425.25 1475.5203857421875 -1425.25 1478.4072265625 -1427.25 1479.5618896484375L-1444.5 1489.5211181640625C-1446.5 1490.6759033203125 -1449 1489.232421875 -1449 1486.923095703125L-1449 1467.0045166015625C-1449 1464.695068359375 -1446.5 1463.251708984375 -1444.5 1464.4063720703125L-1427.25 1474.36572265625Z" fill="url(#right-grad-b)"/>
+          </svg>
+        </button>
+      </div>
+
+      {currentSong && (
+        <div className="absolute left-1/2 top-1/2 -translate-y-1/2 translate-x-[118px]">
+          <FavoriteButton
+            active={isFavorite(currentSong.id)}
+            onClick={() => toggleFavorite(currentSong.id)}
+            className="h-12 w-12"
+            iconSize={24}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -149,10 +165,10 @@ function NowPlayingView() {
   if (!currentSong) return null;
 
   return (
-    <div className="flex flex-col items-center flex-1 px-8 pt-6 pb-4">
+    <div className="flex flex-col items-center justify-center flex-1 px-8 pt-0 pb-0 mt-5">
       {/* Album Art (reference frame from export, image swapped with current song art) */}
       <div
-        className={`relative w-[252px] h-[252px] mb-8 flex-shrink-0 record-spin ${
+        className={`relative w-[252px] h-[252px] mb-7 flex-shrink-0 record-spin ${
           isPlaying ? "record-spin-playing" : "record-spin-paused"
         }`}
       >
@@ -167,18 +183,20 @@ function NowPlayingView() {
       </div>
 
       {/* Song Info */}
-      <div className="text-center mb-6 w-full">
+      <div className="text-center mb-5 w-full">
         <p className="text-white/70 text-sm mb-1">{currentSong.artist}</p>
         <h2 className="text-white text-3xl font-bold">{currentSong.title}</h2>
       </div>
 
       {/* Progress */}
-      <div className="w-full mb-6">
+      <div className="w-full mb-4">
         <ProgressBar />
       </div>
 
       {/* Controls */}
-      <Controls />
+      <div className="-mb-2">
+        <Controls />
+      </div>
     </div>
   );
 }
@@ -303,13 +321,8 @@ export default function Player() {
         )}
 
         {/* Back button */}
-        <div className="relative z-10 px-5 pb-1 flex-shrink-0">
-          <Link to="/" className="text-white/70 hover:text-white transition-colors inline-flex items-center gap-1">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z" />
-            </svg>
-            <span className="text-sm">Geri</span>
-          </Link>
+        <div className="relative z-10 px-5 pt-3 pb-1 flex-shrink-0">
+          <BackButton to="/" />
         </div>
 
         {/* Main content */}
@@ -318,7 +331,7 @@ export default function Player() {
         </div>
 
         {/* Bottom tabs */}
-        <div className="relative z-10 flex items-center justify-around px-10 py-4 flex-shrink-0">
+        <div className="relative z-10 w-full max-w-[230px] mx-auto flex items-center justify-center gap-20 py-4 flex-shrink-0">
           <button
             onClick={() => setView("lyrics")}
             className={`p-2 transition-opacity ${view === "lyrics" ? "opacity-100" : "opacity-50"}`}

@@ -1,5 +1,6 @@
 /** @import must precede all other statements */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@600&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -133,5 +134,84 @@
 
   .record-spin-paused {
     animation-play-state: paused;
+  }
+
+  .album-list-title {
+    color: #ffffff;
+    font-family: "Roboto", "Inter", sans-serif;
+    font-size: 30px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .album-list-chip-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .album-list-chip {
+    height: 28px;
+    min-width: 68px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    background: #000000;
+    color: #ffffff;
+    font-family: "Roboto", "Inter", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s ease;
+  }
+
+  .album-list-chip:hover {
+    opacity: 0.86;
+  }
+
+  .album-list-cover {
+    width: 126px;
+    height: 126px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+  }
+
+  .album-list-caption {
+    color: #ffffff;
+    font-family: "Inter", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .album-list-song-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    width: 100%;
+    padding: 2px 0;
+  }
+
+  .album-list-song-cover {
+    width: 43px;
+    height: 43px;
+    border-radius: 5px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .album-list-song-title {
+    color: #ffffff;
+    font-family: "Inter", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
   }
 }

@@ -32,6 +32,14 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   const { songs, markRecentlyPlayed } = useLibrary();
   const songMap = useMemo(() => new Map(songs.map((song) => [song.id, song])), [songs]);
 
+  const getFirstPlayableSongId = (ids: number[]) => {
+    for (const id of ids) {
+      const song = songMap.get(id);
+      if (song?.streamUrl) return id;
+    }
+    return ids[0];
+  };
+
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -46,6 +54,8 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     audioRef.current = new Audio();
     const audio = audioRef.current;
+    audio.muted = false;
+    audio.volume = 1;
 
     const onTimeUpdate = () => {
       setCurrentTime(audio.currentTime || 0);
@@ -70,6 +80,27 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     const song = songMap.get(songId);
     if (!song) return;
 
+    if (!song.streamUrl) {
+      setCurrentSong(song);
+      setCurrentTime(0);
+      setDuration(song.duration ?? 0);
+      setIsPlaying(false);
+      return;
+    }
+
+    const audio = audioRef.current;
+    if (audio) {
+      audio.pause();
+      audio.src = song.streamUrl;
+      audio.load();
+      audio.currentTime = 0;
+      audio.muted = false;
+      audio.volume = 1;
+      void audio.play().catch(() => {
+        setIsPlaying(false);
+      });
+    }
+
     setCurrentSong(song);
     setCurrentTime(0);
     setDuration(song.duration ?? 0);
@@ -80,16 +111,18 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   const pause = () => setIsPlaying(false);
   const resume = () => {
     if (!currentSong && queue.length > 0) {
-      play(queue[0]);
+      play(getFirstPlayableSongId(queue));
       return;
     }
+    if (currentSong && !currentSong.streamUrl) return;
     setIsPlaying(true);
   };
   const togglePlay = () => {
     if (!currentSong && queue.length > 0) {
-      play(queue[0]);
+      play(getFirstPlayableSongId(queue));
       return;
     }
+    if (currentSong && !currentSong.streamUrl) return;
     setIsPlaying((playing) => !playing);
   };
 
@@ -124,7 +157,10 @@ export function MusicProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !currentSong?.streamUrl) return;
+    if (!audio || !currentSong?.streamUrl) {
+      if (audio) audio.pause();
+      return;
+    }
 
     // Load a fresh source whenever a different track is selected.
     audio.src = currentSong.streamUrl;

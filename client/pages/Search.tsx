@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
+import NowPlayingCapsule from "@/components/NowPlayingCapsule";
 import { useLibrary } from "@/context/LibraryContext";
 import { useMusic } from "@/context/MusicContext";
 import {
@@ -169,9 +170,9 @@ export default function Search() {
               }
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full h-11 bg-white/10 rounded-full pl-6 pr-12 text-white/90 placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-white/20 transition-all border-none"
+              className="w-full h-14 rounded-full pl-7 pr-14 text-[#fb6e70] placeholder-[#fb6e70]/95 text-base font-semibold focus:outline-none transition-all border border-white/40 shadow-[0_6px_14px_rgba(0,0,0,0.35)] bg-[#d2d2d2]"
             />
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40">
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 text-[#fb6e70]">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                 <path
                   d="M19.6 21L13.3 14.7C12.8 15.1 12.225 15.4167 11.575 15.65C10.925 15.8833 10.2333 16 9.5 16C7.68333 16 6.14583 15.3708 4.8875 14.1125C3.62917 12.8542 3 11.3167 3 9.5C3 7.68333 3.62917 6.14583 4.8875 4.8875C6.14583 3.62917 7.68333 3 9.5 3C11.3167 3 12.8542 3.62917 14.1125 4.8875C15.3708 6.14583 16 7.68333 16 9.5C16 10.2333 15.8833 10.925 15.65 11.575C15.4167 12.225 15.1 12.8 14.7 13.3L21 19.6L19.6 21ZM9.5 14C10.75 14 11.8125 13.5625 12.6875 12.6875C13.5625 11.8125 14 10.75 14 9.5C14 8.25 13.5625 7.1875 12.6875 6.3125C11.8125 5.4375 10.75 5 9.5 5C8.25 5 7.1875 5.4375 6.3125 6.3125C5.4375 7.1875 5 8.25 5 9.5C5 10.75 5.4375 11.8125 6.3125 12.6875C7.1875 13.5625 8.25 14 9.5 14Z"
@@ -223,11 +224,11 @@ export default function Search() {
                     alt={song.title}
                     className="w-16 h-16 rounded-md object-cover flex-shrink-0"
                   />
-                  <div className="flex flex-col">
+                  <div className="flex flex-col min-w-0">
                     <span className="text-white text-base font-semibold truncate max-w-[200px] group-hover:text-[#D24C4D] transition-colors">
                       {song.title}
                     </span>
-                    <span className="text-white/50 text-xs font-medium">
+                    <span className="text-white/50 text-xs font-medium truncate">
                       {song.artist}
                     </span>
                   </div>
@@ -335,6 +336,8 @@ export default function Search() {
             </div>
           )}
         </div>
+
+        <NowPlayingCapsule />
       </div>
     </AppShell>
   );
